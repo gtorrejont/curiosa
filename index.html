@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Curiosa"/>
+  <meta name="theme-color" content="#0F0F0E"/>
+  <title>Curiosa</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --bg:      #0F0F0E;
+      --bg2:     #161614;
+      --bg3:     #1E1E1B;
+      --bg4:     #252520;
+      --gold:    #C8A96E;
+      --gold2:   #E8C98A;
+      --txt:     #E8E4DC;
+      --txt2:    #8A867C;
+      --txt3:    #5A5650;
+      --border:  #2A2A26;
+      --border2: #343430;
+      --radius:  14px;
+      --rsm:     8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--bg); color: var(--txt); font-family: 'Outfit', sans-serif; overflow: hidden; }
+
+    #root {
+      height: 100%; max-width: 480px; margin: 0 auto;
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      padding: max(env(safe-area-inset-top), 16px) 1.25rem 0;
+      background: var(--bg); border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+    .logo { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--gold); letter-spacing: -0.5px; }
+    .pills { display: flex; gap: 6px; }
+    .pill { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+    .pill-gold  { background: #2A2318; color: var(--gold);  border: 1px solid #3A3020; }
+    .pill-teal  { background: #1A2A1E; color: #7EC898;      border: 1px solid #243A28; }
+
+    /* ─── CATEGORIES ─── */
+    .cats { display: flex; gap: 6px; overflow-x: auto; padding: 0 1.25rem 0.75rem; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 10px; border-radius: var(--rsm); border: 1px solid var(--border); background: var(--bg2); cursor: pointer; min-width: 58px; flex-shrink: 0; transition: all 0.15s; }
+    .cat:active { transform: scale(0.93); }
+    .cat.active { border-color: var(--gold); background: #1E1A0F; }
+    .cat-icon { font-size: 18px; }
+    .cat-lbl { font-size: 10px; color: var(--txt2); white-space: nowrap; }
+    .cat.active .cat-lbl { color: var(--gold); font-weight: 500; }
+
+    /* ─── TABS ─── */
+    .tabs { display: flex; padding: 0 1.25rem; gap: 4px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .tab { padding: 8px 14px; font-size: 13px; font-weight: 400; color: var(--txt2); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; background: none; border-top: none; border-left: none; border-right: none; font-family: 'Outfit', sans-serif; }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); font-weight: 500; }
+
+    /* ─── SCROLL ─── */
+    .scroll { flex: 1; overflow-y: auto; padding: 1.25rem 1.25rem 7rem; scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+
+    /* ─── CARD ─── */
+    .card { background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; margin-bottom: 1rem; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+    .card-head { padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .card-cat { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--txt2); }
+    .ddot { width: 6px; height: 6px; border-radius: 50%; }
+
+    .card-body { padding: 1.25rem; min-height: 140px; display: flex; align-items: center; }
+    .fact-text { font-family: 'Cormorant Garamond', serif; font-size: 21px; font-weight: 300; line-height: 1.6; color: var(--txt); font-style: italic; }
+
+    .card-foot { padding: 0.75rem 1.25rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .ibtns { display: flex; gap: 6px; }
+    .ibtn { width: 34px; height: 34px; border-radius: var(--rsm); border: 1px solid var(--border2); background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; transition: all 0.15s; }
+    .ibtn:active { transform: scale(0.88); }
+    .ibtn.liked { background: #2A1A1A; border-color: #5A2A2A; }
+    .ibtn.saved { background: #1A2030; border-color: #2A3050; }
+
+    .more-btn { padding: 6px 12px; border-radius: var(--rsm); border: 1px solid var(--border2); background: var(--bg3); color: var(--txt2); font-size: 12px; font-family: 'Outfit', sans-serif; cursor: pointer; transition: all 0.15s; }
+    .more-btn:active { opacity: 0.7; }
+
+    /* ─── EXPAND ─── */
+    .expand-box { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1rem; animation: fadeUp 0.25s ease; }
+    .expand-head { padding: 0.6rem 1.25rem; font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); border-bottom: 1px solid var(--border); font-weight: 500; }
+    .expand-body { padding: 1rem 1.25rem; font-size: 14px; line-height: 1.75; color: var(--txt2); }
+
+    /* ─── QUIZ ─── */
+    .quiz-q { font-size: 16px; color: var(--txt); line-height: 1.55; margin-bottom: 1.25rem; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+    .qopt { padding: 12px 14px; border: 1px solid var(--border2); border-radius: var(--rsm); background: var(--bg3); color: var(--txt); font-size: 14px; font-family: 'Outfit', sans-serif; cursor: pointer; text-align: left; transition: all 0.15s; line-height: 1.4; }
+    .qopt:active:not(.done) { transform: scale(0.97); }
+    .qopt:hover:not(.done) { border-color: var(--gold); }
+    .qopt.correct { background: #1A2E1A; border-color: #4A8A5A; color: #8ACA8A; }
+    .qopt.wrong   { background: #2E1A1A; border-color: #8A4A4A; color: #CA8A8A; }
+    .quiz-fb { font-size: 13px; color: var(--txt2); line-height: 1.6; padding: 0.75rem 1rem; background: var(--bg3); border-radius: var(--rsm); border-left: 3px solid var(--gold); margin-bottom: 1rem; display: none; }
+    .quiz-fb.on { display: block; animation: fadeUp 0.2s ease; }
+    .quiz-next { display: flex; justify-content: flex-end; }
+
+    /* ─── SAVED ─── */
+    .saved-list { display: flex; flex-direction: column; gap: 8px; }
+    .saved-item { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--rsm); padding: 0.9rem 1rem; display: flex; gap: 10px; align-items: flex-start; animation: fadeUp 0.2s ease; }
+    .saved-ico { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+    .saved-content { flex: 1; }
+    .saved-txt { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 300; font-style: italic; color: var(--txt); line-height: 1.5; margin-bottom: 4px; }
+    .saved-meta { font-size: 11px; color: var(--txt3); text-transform: capitalize; }
+    .del-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: none; color: var(--txt3); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+    .del-btn:hover { color: #C87070; border-color: #5A3030; }
+
+    /* ─── EMPTY ─── */
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--txt3); }
+    .empty-ico { font-size: 36px; margin-bottom: 0.75rem; }
+    .empty-txt { font-size: 14px; line-height: 1.6; }
+
+    /* ─── LOADING ─── */
+    .loading { display: flex; align-items: center; gap: 10px; color: var(--txt2); font-size: 14px; width: 100%; }
+    .dots { display: flex; gap: 5px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: blink 1.2s ease-in-out infinite; opacity: 0.3; }
+    .dot:nth-child(2) { animation-delay: 0.2s; } .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 50% { opacity: 1; transform: scale(1.3); } }
+
+    /* ─── SECTION LABEL ─── */
+    .sec-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--txt3); font-weight: 500; margin-bottom: 0.75rem; }
+
+    /* ══════════════════════════════════════════
+       FLOATING ACTION BUTTON — corazón del flujo
+       ══════════════════════════════════════════ */
+    #fab-area {
+      position: absolute;
+      bottom: max(env(safe-area-inset-bottom), 20px);
+      left: 0; right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 0 1.25rem;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Step indicator shown above FAB */
+    .fab-hint {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--txt2);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.25s ease;
+      text-align: center;
+      max-width: 300px;
+    }
+    .fab-hint.on { opacity: 1; transform: translateY(0); }
+
+    /* Main FAB button */
+    #fab {
+      pointer-events: all;
+      width: 220px;
+      height: 54px;
+      border-radius: 27px;
+      border: 1.5px solid var(--gold);
+      background: #1E1A0F;
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 0 rgba(200,169,110,0);
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #fab::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(200,169,110,0.08), transparent);
+    }
+
+    #fab:active { transform: scale(0.95); }
+
+    #fab.pulse {
+      animation: fabPulse 0.6s ease;
+    }
+
+    @keyframes fabPulse {
+      0%   { box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 0 rgba(200,169,110,0.4); }
+      50%  { box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 14px rgba(200,169,110,0); }
+      100% { box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 0 rgba(200,169,110,0); }
+    }
+
+    #fab.state-copied {
+      border-color: #7EC898;
+      background: #1A2E1A;
+      color: #7EC898;
+    }
+
+    #fab.state-paste {
+      border-color: #7BB3E0;
+      background: #1A2030;
+      color: #7BB3E0;
+      width: 260px;
+    }
+
+    #fab.state-loading {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* ─── PASTE OVERLAY ─── */
+    #paste-overlay {
+      position: absolute; inset: 0;
+      background: rgba(10,10,9,0.88);
+      backdrop-filter: blur(10px);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      gap: 1rem;
+    }
+
+    #paste-overlay.on { display: flex; }
+
+    .po-icon { font-size: 40px; margin-bottom: 0.25rem; }
+
+    .po-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 300;
+      color: var(--txt);
+      text-align: center;
+    }
+
+    .po-sub {
+      font-size: 14px;
+      color: var(--txt2);
+      text-align: center;
+      line-height: 1.6;
+      max-width: 280px;
+    }
+
+    .po-textarea {
+      width: 100%;
+      min-height: 120px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: var(--rsm);
+      padding: 12px;
+      font-size: 13px;
+      font-family: 'Outfit', sans-serif;
+      color: var(--txt);
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.5;
+    }
+
+    .po-textarea:focus { border-color: var(--gold); }
+    .po-textarea::placeholder { color: var(--txt3); }
+
+    .po-btns { display: flex; gap: 8px; width: 100%; }
+
+    .po-confirm {
+      flex: 1;
+      padding: 13px;
+      background: var(--gold);
+      color: #0F0F0E;
+      border: none;
+      border-radius: var(--rsm);
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .po-confirm:hover { background: var(--gold2); }
+
+    .po-cancel {
+      padding: 13px 18px;
+      background: var(--bg3);
+      color: var(--txt2);
+      border: 1px solid var(--border2);
+      border-radius: var(--rsm);
+      font-size: 15px;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+    }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: absolute;
+      bottom: max(env(safe-area-inset-bottom), 20px);
+      left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 20px; padding: 8px 18px;
+      font-size: 13px; color: var(--txt);
+      white-space: nowrap; transition: transform 0.3s ease;
+      z-index: 200; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ─── HOW-TO BANNER ─── */
+    .howto {
+      background: #1E1A0F;
+      border: 1px solid #3A3020;
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .howto-icon { font-size: 20px; flex-shrink: 0; }
+    .howto-body { flex: 1; }
+    .howto-title { font-size: 13px; font-weight: 500; color: var(--gold); margin-bottom: 4px; }
+    .howto-steps { font-size: 12px; color: var(--txt2); line-height: 1.8; }
+    .howto-close { font-size: 18px; color: var(--txt3); cursor: pointer; flex-shrink: 0; padding: 2px; }
+  </style>
+</head>
+<body>
+<div id="root">
+
+  <!-- ── HEADER ── -->
+  <div class="header">
+    <div class="header-row">
+      <span class="logo">Curiosa</span>
+      <div class="pills">
+        <span class="pill pill-gold">✦ <span id="xp-disp">0</span> XP</span>
+        <span class="pill pill-teal">⬡ <span id="saved-disp">0</span></span>
+      </div>
+    </div>
+    <div class="cats">
+      <div class="cat active" data-cat="aleatorio"    data-icon="✦"  onclick="pickCat(this)"><span class="cat-icon">✦</span><span class="cat-lbl">Aleatorio</span></div>
+      <div class="cat" data-cat="geografía"    data-icon="🌍" onclick="pickCat(this)"><span class="cat-icon">🌍</span><span class="cat-lbl">Geografía</span></div>
+      <div class="cat" data-cat="naturaleza"   data-icon="🌿" onclick="pickCat(this)"><span class="cat-icon">🌿</span><span class="cat-lbl">Naturaleza</span></div>
+      <div class="cat" data-cat="economía"     data-icon="📈" onclick="pickCat(this)"><span class="cat-icon">📈</span><span class="cat-lbl">Economía</span></div>
+      <div class="cat" data-cat="inversión"    data-icon="💰" onclick="pickCat(this)"><span class="cat-icon">💰</span><span class="cat-lbl">Inversión</span></div>
+      <div class="cat" data-cat="arquitectura" data-icon="🏛" onclick="pickCat(this)"><span class="cat-icon">🏛</span><span class="cat-lbl">Arquitectura</span></div>
+      <div class="cat" data-cat="cultura"      data-icon="🎭" onclick="pickCat(this)"><span class="cat-icon">🎭</span><span class="cat-lbl">Cultura</span></div>
+      <div class="cat" data-cat="cine"         data-icon="🎬" onclick="pickCat(this)"><span class="cat-icon">🎬</span><span class="cat-lbl">Cine</span></div>
+      <div class="cat" data-cat="salud"        data-icon="🫀" onclick="pickCat(this)"><span class="cat-icon">🫀</span><span class="cat-lbl">Salud</span></div>
+      <div class="cat" data-cat="ciencia"      data-icon="🔬" onclick="pickCat(this)"><span class="cat-icon">🔬</span><span class="cat-lbl">Ciencia</span></div>
+      <div class="cat" data-cat="historia"     data-icon="📜" onclick="pickCat(this)"><span class="cat-icon">📜</span><span class="cat-lbl">Historia</span></div>
+      <div class="cat" data-cat="tecnología"   data-icon="💻" onclick="pickCat(this)"><span class="cat-icon">💻</span><span class="cat-lbl">Tecnología</span></div>
+    </div>
+  </div>
+
+  <!-- ── TABS ── -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('learn',this)">Aprender</button>
+    <button class="tab" onclick="switchTab('quiz',this)">Test</button>
+    <button class="tab" onclick="switchTab('saved',this)">Guardados</button>
+  </div>
+
+  <!-- ── SCROLL AREA ── -->
+  <div class="scroll" id="scroll">
+
+    <!-- TAB LEARN -->
+    <div id="tab-learn">
+      <div class="howto" id="howto-banner">
+        <span class="howto-icon">✦</span>
+        <div class="howto-body">
+          <div class="howto-title">Cómo funciona</div>
+          <div class="howto-steps">
+            1 · Pulsa el botón dorado — copia el prompt<br>
+            2 · Pégalo en el chat de Claude (claude.ai)<br>
+            3 · Copia la respuesta de Claude<br>
+            4 · Pulsa "Pegar respuesta" y aparece aquí
+          </div>
+        </div>
+        <span class="howto-close" onclick="closeHowto()">✕</span>
+      </div>
+
+      <div class="sec-lbl">Dato curioso</div>
+      <div class="card" id="fact-card">
+        <div class="card-head">
+          <span class="card-cat"><span id="ci">✦</span> <span id="cn">Aleatorio</span></span>
+          <span style="display:flex;align-items:center;gap:5px;">
+            <span class="ddot" id="ddot" style="background:#4A7C59"></span>
+            <span style="font-size:11px;color:var(--txt3)" id="diff-lbl">fácil</span>
+          </span>
+        </div>
+        <div class="card-body" id="card-body">
+          <div class="empty" style="padding:1rem 0; width:100%;">
+            <div class="empty-ico" style="font-size:28px">✦</div>
+            <div class="empty-txt">Pulsa el botón dorado<br>para obtener tu primer dato</div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <button class="more-btn" id="more-btn" style="display:none" onclick="requestMore()">+ Profundizar</button>
+          <div class="ibtns">
+            <div class="ibtn" id="like-btn" onclick="toggleLike()">♡</div>
+            <div class="ibtn" id="save-btn" onclick="doSave()">☆</div>
+          </div>
+          <div style="width:34px"></div>
+        </div>
+      </div>
+
+      <div class="expand-box" id="expand-box" style="display:none">
+        <div class="expand-head">Contexto ampliado</div>
+        <div class="expand-body" id="expand-body"></div>
+      </div>
+    </div>
+
+    <!-- TAB QUIZ -->
+    <div id="tab-quiz" style="display:none">
+      <div class="sec-lbl">Test de conocimiento</div>
+      <div class="card" id="quiz-card">
+        <div class="card-body" style="display:block;padding:1.25rem" id="quiz-body">
+          <div class="empty" style="padding:0.5rem 0">
+            <div class="empty-ico" style="font-size:28px">?</div>
+            <div class="empty-txt">Pulsa el botón dorado<br>para obtener una pregunta</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB SAVED -->
+    <div id="tab-saved" style="display:none">
+      <div class="sec-lbl">Tus favoritos</div>
+      <div id="saved-container">
+        <div class="empty">
+          <div class="empty-ico">☆</div>
+          <div class="empty-txt">Guarda los datos que más<br>te gusten y aparecerán aquí.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ FLOATING ACTION BUTTON ══ -->
+  <div id="fab-area">
+    <div class="fab-hint" id="fab-hint"></div>
+    <button id="fab" onclick="fabAction()">
+      <span id="fab-icon">✦</span>
+      <span id="fab-label">Pedir dato</span>
+    </button>
+  </div>
+
+  <!-- ══ PASTE OVERLAY ══ -->
+  <div id="paste-overlay">
+    <div class="po-icon" id="po-icon">📋</div>
+    <div class="po-title" id="po-title">Pega la respuesta</div>
+    <div class="po-sub" id="po-sub">Copia la respuesta de Claude en el chat y pégala aquí</div>
+    <textarea class="po-textarea" id="po-textarea" placeholder="Pega aquí la respuesta de Claude..."></textarea>
+    <div class="po-btns">
+      <button class="po-cancel" onclick="closePasteOverlay()">Cancelar</button>
+      <button class="po-confirm" onclick="processResponse()">Procesar →</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ── STATE ──
+let cat = 'aleatorio', catIcon = '✦';
+let currentFact = '';
+let savedFacts = [], xp = 0;
+let liked = false, quizAnswered = false;
+let activeTab = 'learn';
+let fabMode = 'fact'; // 'fact' | 'more' | 'quiz'
+
+// ── INIT ──
+function init() {
+  savedFacts = JSON.parse(localStorage.getItem('curiosa_saved') || '[]');
+  xp = parseInt(localStorage.getItem('curiosa_xp') || '0');
+  const howtoSeen = localStorage.getItem('curiosa_howto');
+  if (howtoSeen) document.getElementById('howto-banner').style.display = 'none';
+  updateStats();
+  setFab('fact');
+}
+
+function closeHowto() {
+  document.getElementById('howto-banner').style.display = 'none';
+  localStorage.setItem('curiosa_howto', '1');
+}
+
+// ── CATEGORIES ──
+function pickCat(el) {
+  document.querySelectorAll('.cat').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  cat = el.dataset.cat; catIcon = el.dataset.icon;
+  document.getElementById('ci').textContent = catIcon;
+  document.getElementById('cn').textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+}
+
+// ── TABS ──
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  activeTab = name;
+  ['learn','quiz','saved'].forEach(t =>
+    document.getElementById('tab-'+t).style.display = t===name ? 'block' : 'none'
+  );
+  document.getElementById('scroll').scrollTop = 0;
+  if (name === 'saved') renderSaved();
+  // Update FAB for tab
+  if (name === 'quiz') { fabMode = 'quiz'; setFab('quiz'); }
+  else { fabMode = 'fact'; setFab('fact'); }
+}
+
+// ── FAB STATE MACHINE ──
+function setFab(mode) {
+  const fab = document.getElementById('fab');
+  const icon = document.getElementById('fab-icon');
+  const lbl  = document.getElementById('fab-label');
+  const hint = document.getElementById('fab-hint');
+  fab.className = '';
+
+  if (mode === 'fact') {
+    icon.textContent = '✦'; lbl.textContent = 'Pedir dato';
+    hint.textContent = ''; hint.classList.remove('on');
+    fabMode = 'fact';
+  } else if (mode === 'copied-fact') {
+    fab.classList.add('state-copied');
+    icon.textContent = '✓'; lbl.textContent = '¡Copiado!';
+    hint.textContent = 'Pégalo en Claude → copia su respuesta';
+    hint.classList.add('on');
+    fabMode = 'paste-fact';
+    setTimeout(() => {
+      setFab('paste-fact');
+    }, 1200);
+  } else if (mode === 'paste-fact') {
+    fab.classList.add('state-paste');
+    icon.textContent = '📋'; lbl.textContent = 'Pegar respuesta';
+    hint.textContent = 'Cuando tengas la respuesta de Claude';
+    hint.classList.add('on');
+    fabMode = 'paste-fact';
+  } else if (mode === 'quiz') {
+    icon.textContent = '?'; lbl.textContent = 'Pedir pregunta';
+    hint.textContent = ''; hint.classList.remove('on');
+    fabMode = 'quiz';
+  } else if (mode === 'copied-quiz') {
+    fab.classList.add('state-copied');
+    icon.textContent = '✓'; lbl.textContent = '¡Copiado!';
+    hint.textContent = 'Pégalo en Claude → copia su respuesta';
+    hint.classList.add('on');
+    fabMode = 'paste-quiz';
+    setTimeout(() => setFab('paste-quiz'), 1200);
+  } else if (mode === 'paste-quiz') {
+    fab.classList.add('state-paste');
+    icon.textContent = '📋'; lbl.textContent = 'Pegar respuesta';
+    hint.textContent = 'Cuando tengas la respuesta de Claude';
+    hint.classList.add('on');
+    fabMode = 'paste-quiz';
+  } else if (mode === 'more') {
+    icon.textContent = '+'; lbl.textContent = 'Profundizar';
+    hint.textContent = ''; hint.classList.remove('on');
+    fabMode = 'more';
+  } else if (mode === 'copied-more') {
+    fab.classList.add('state-copied');
+    icon.textContent = '✓'; lbl.textContent = '¡Copiado!';
+    hint.textContent = 'Pégalo en Claude → copia su respuesta';
+    hint.classList.add('on');
+    fabMode = 'paste-more';
+    setTimeout(() => setFab('paste-more'), 1200);
+  } else if (mode === 'paste-more') {
+    fab.classList.add('state-paste');
+    icon.textContent = '📋'; lbl.textContent = 'Pegar respuesta';
+    hint.textContent = 'Cuando tengas la respuesta de Claude';
+    hint.classList.add('on');
+    fabMode = 'paste-more';
+  }
+}
+
+// ── FAB ACTION ──
+function fabAction() {
+  const fab = document.getElementById('fab');
+  fab.classList.add('pulse');
+  setTimeout(() => fab.classList.remove('pulse'), 600);
+
+  if (fabMode === 'fact')       copyFactPrompt();
+  else if (fabMode === 'quiz')  copyQuizPrompt();
+  else if (fabMode === 'more')  copyMorePrompt();
+  else if (fabMode === 'paste-fact')  openPasteOverlay('fact');
+  else if (fabMode === 'paste-quiz')  openPasteOverlay('quiz');
+  else if (fabMode === 'paste-more')  openPasteOverlay('more');
+}
+
+// ── COPY PROMPTS ──
+function copyFactPrompt() {
+  const catCtx = cat === 'aleatorio'
+    ? 'una categoría aleatoria entre geografía, economía, naturaleza, inversión, arquitectura, cultura, cine, salud, ciencia, historia o tecnología'
+    : cat;
+  const prompt = `[CURIOSA_FACT] Categoría: ${catCtx}. Dame UN solo dato curioso, fascinante y sorprendente. Verdadero, entre 2 y 4 frases, en español elegante. Responde EXACTAMENTE así sin nada más:\nDATO: <el texto del dato>`;
+  copyToClipboard(prompt, 'copied-fact');
+
+  // Show loading state on card
+  document.getElementById('card-body').innerHTML = `<div class="loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>Esperando respuesta...</span></div>`;
+  document.getElementById('more-btn').style.display = 'none';
+  document.getElementById('expand-box').style.display = 'none';
+  liked = false;
+  document.getElementById('like-btn').className = 'ibtn';
+  document.getElementById('like-btn').textContent = '♡';
+  document.getElementById('save-btn').className = 'ibtn';
+  document.getElementById('save-btn').textContent = '☆';
+}
+
+function copyQuizPrompt() {
+  const catCtx = cat === 'aleatorio' ? 'conocimiento general' : cat;
+  const prompt = `[CURIOSA_QUIZ] Genera UNA pregunta de opción múltiple sobre ${catCtx} en español. Responde EXACTAMENTE así sin nada más:\nQUIZ: {"pregunta":"...","opciones":["A) ...","B) ...","C) ...","D) ..."],"correcta":0,"explicacion":"..."}\n(correcta = índice 0-3 de la opción correcta)`;
+  copyToClipboard(prompt, 'copied-quiz');
+  document.getElementById('quiz-body').innerHTML = `<div class="loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>Esperando respuesta...</span></div>`;
+}
+
+function copyMorePrompt() {
+  const prompt = `[CURIOSA_MORE] Sobre este dato: "${currentFact}"\nAmplia con 3-5 frases de contexto adicional: por qué ocurre, implicaciones o datos relacionados. Español, tono educativo. Responde EXACTAMENTE así sin nada más:\nMAS: <el texto de ampliación>`;
+  copyToClipboard(prompt, 'copied-more');
+  document.getElementById('expand-box').style.display = 'block';
+  document.getElementById('expand-body').innerHTML = `<div class="loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>Esperando respuesta...</span></div>`;
+}
+
+function requestMore() {
+  document.getElementById('more-btn').style.display = 'none';
+  setFab('more');
+  fabAction(); // immediately copy
+}
+
+async function copyToClipboard(text, nextMode) {
+  try {
+    await navigator.clipboard.writeText(text);
+    setFab(nextMode);
+    showToast('Prompt copiado ✓');
+  } catch(e) {
+    // Fallback for browsers that block clipboard
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    setFab(nextMode);
+    showToast('Prompt copiado ✓');
+  }
+}
+
+// ── PASTE OVERLAY ──
+let currentPasteMode = '';
+
+function openPasteOverlay(mode) {
+  currentPasteMode = mode;
+  document.getElementById('po-textarea').value = '';
+
+  const icons   = { fact: '📋', quiz: '📋', more: '📋' };
+  const titles  = { fact: 'Pega la respuesta', quiz: 'Pega la respuesta', more: 'Pega la ampliación' };
+  const subs    = { fact: 'Copia la respuesta de Claude y pégala aquí', quiz: 'Copia la respuesta de Claude y pégala aquí', more: 'Copia la respuesta de Claude y pégala aquí' };
+
+  document.getElementById('po-icon').textContent  = icons[mode];
+  document.getElementById('po-title').textContent = titles[mode];
+  document.getElementById('po-sub').textContent   = subs[mode];
+  document.getElementById('paste-overlay').classList.add('on');
+
+  // Auto-paste from clipboard if available
+  setTimeout(async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text && (text.includes('DATO:') || text.includes('QUIZ:') || text.includes('MAS:'))) {
+        document.getElementById('po-textarea').value = text;
+      }
+    } catch(e) {}
+  }, 200);
+}
+
+function closePasteOverlay() {
+  document.getElementById('paste-overlay').classList.remove('on');
+  // Restore correct FAB
+  if (currentPasteMode === 'fact')  setFab('paste-fact');
+  if (currentPasteMode === 'quiz')  setFab('paste-quiz');
+  if (currentPasteMode === 'more')  setFab('paste-more');
+}
+
+function processResponse() {
+  const raw = document.getElementById('po-textarea').value.trim();
+  if (!raw) { showToast('Pega la respuesta primero'); return; }
+
+  if (currentPasteMode === 'fact') {
+    const m = raw.match(/DATO:\s*([\s\S]+)/);
+    if (!m) { showToast('Formato no reconocido — necesita empezar por DATO:'); return; }
+    currentFact = m[1].trim();
+    document.getElementById('card-body').innerHTML = `<p class="fact-text">${currentFact}</p>`;
+    document.getElementById('more-btn').style.display = 'inline-block';
+    const d = Math.random();
+    const dot = document.getElementById('ddot'), lbl = document.getElementById('diff-lbl');
+    if (d>.66) { dot.style.background='#7C4A4A'; lbl.textContent='difícil'; }
+    else if (d>.33) { dot.style.background='#7C6A3A'; lbl.textContent='medio'; }
+    else { dot.style.background='#4A7C59'; lbl.textContent='fácil'; }
+    addXP(10);
+    setFab('fact');
+    document.getElementById('paste-overlay').classList.remove('on');
+
+  } else if (currentPasteMode === 'quiz') {
+    const m = raw.match(/QUIZ:\s*([\s\S]+)/);
+    if (!m) { showToast('Formato no reconocido — necesita empezar por QUIZ:'); return; }
+    try {
+      const q = JSON.parse(m[1].trim().replace(/```json|```/g,''));
+      renderQuiz(q);
+      setFab('quiz');
+      document.getElementById('paste-overlay').classList.remove('on');
+    } catch(e) { showToast('Error al leer el JSON — inténtalo de nuevo'); }
+
+  } else if (currentPasteMode === 'more') {
+    const m = raw.match(/MAS:\s*([\s\S]+)/);
+    if (!m) { showToast('Formato no reconocido — necesita empezar por MAS:'); return; }
+    document.getElementById('expand-body').textContent = m[1].trim();
+    addXP(5);
+    setFab('fact');
+    document.getElementById('paste-overlay').classList.remove('on');
+  }
+}
+
+// ── QUIZ ──
+function renderQuiz(q) {
+  quizAnswered = false;
+  const opts = q.opciones.map((o,i) =>
+    `<button class="qopt" onclick="answerQuiz(this,${i},${q.correcta},'${q.explicacion.replace(/'/g,"&#39;").replace(/\n/g,' ")}')">${o}</button>`
+  ).join('');
+  document.getElementById('quiz-body').innerHTML = `
+    <div class="quiz-q">${q.pregunta}</div>
+    <div class="quiz-opts">${opts}</div>
+    <div class="quiz-fb" id="qfb"></div>
+    <div class="quiz-next" id="qnext" style="display:none">
+      <button style="padding:8px 18px;border-radius:var(--rsm);border:1px solid var(--gold);background:#1E1A0F;color:var(--gold);font-size:13px;font-weight:500;font-family:'Outfit',sans-serif;cursor:pointer;" onclick="setFab('quiz');fabAction()">Siguiente →</button>
+    </div>
+  `;
+}
+
+function answerQuiz(btn, chosen, correct, expl) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  document.querySelectorAll('.qopt').forEach(b => b.classList.add('done'));
+  document.querySelectorAll('.qopt')[correct].classList.add('correct');
+  if (chosen !== correct) btn.classList.add('wrong');
+  else { addXP(20); showToast('¡Correcto! +20 XP'); }
+  const fb = document.getElementById('qfb');
+  fb.textContent = expl; fb.classList.add('on');
+  document.getElementById('qnext').style.display = 'flex';
+}
+
+// ── INTERACTIONS ──
+function toggleLike() {
+  const btn = document.getElementById('like-btn');
+  if (!btn.classList.contains('liked')) {
+    btn.classList.add('liked'); btn.textContent = '♥';
+    addXP(2); showToast('+2 XP');
+  } else {
+    btn.classList.remove('liked'); btn.textContent = '♡';
+  }
+}
+
+function doSave() {
+  if (!currentFact) { showToast('Aún no hay dato que guardar'); return; }
+  if (savedFacts.some(f => f.text === currentFact)) { showToast('Ya guardado'); return; }
+  savedFacts.push({ text: currentFact, icon: catIcon, cat, date: new Date().toLocaleDateString('es-ES') });
+  localStorage.setItem('curiosa_saved', JSON.stringify(savedFacts));
+  document.getElementById('save-btn').classList.add('saved');
+  document.getElementById('save-btn').textContent = '★';
+  updateStats(); addXP(5); showToast('Guardado ★ +5 XP');
+}
+
+function deleteSaved(i) {
+  savedFacts.splice(i,1);
+  localStorage.setItem('curiosa_saved', JSON.stringify(savedFacts));
+  updateStats(); renderSaved();
+}
+
+function renderSaved() {
+  const c = document.getElementById('saved-container');
+  if (!savedFacts.length) {
+    c.innerHTML = `<div class="empty"><div class="empty-ico">☆</div><div class="empty-txt">Guarda los datos que más<br>te gusten y aparecerán aquí.</div></div>`;
+    return;
+  }
+  c.innerHTML = `<div class="saved-list">${savedFacts.map((f,i) => `
+    <div class="saved-item">
+      <div class="saved-ico">${f.icon}</div>
+      <div class="saved-content">
+        <div class="saved-txt">${f.text}</div>
+        <div class="saved-meta">${f.cat} · ${f.date||''}</div>
+      </div>
+      <button class="del-btn" onclick="deleteSaved(${i})">✕</button>
+    </div>
+  `).join('')}</div>`;
+}
+
+// ── XP ──
+function addXP(n) {
+  xp += n; localStorage.setItem('curiosa_xp', xp); updateStats();
+}
+function updateStats() {
+  document.getElementById('xp-disp').textContent = xp;
+  document.getElementById('saved-disp').textContent = savedFacts.length;
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ── SW ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
